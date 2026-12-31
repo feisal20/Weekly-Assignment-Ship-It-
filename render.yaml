@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: commonplace-api
+    runtime: node
+    plan: starter
+    buildCommand: npm install --include=dev --no-audit && npm run build:api
+    startCommand: npm run start:api
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ENABLED_MODULES
+        value: ""
+      - key: WEB_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
+      - key: PAYSTACK_CALLBACK_URL
+        sync: false
+      - key: SECURITY_OFFICER_KEY
+        generateValue: true
+      - key: SECURITY_ADMIN_KEY
+        generateValue: true

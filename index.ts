@@ -1,0 +1,10 @@
+import { Router } from 'express';
+import { ZodError } from 'zod';
+import { on } from '../../core/events.js';
+import { createGigSchema } from './schema.js';
+import { createGig, findMatches, listGigs, recordVerifiedSkill } from './service.js';
+export const workRouter = Router();
+on('learning.skill.verified', ({payload}) => { const userId=String(payload.userId ?? ''); const skill=String(payload.skill ?? ''); if(userId && skill) recordVerifiedSkill(userId,skill); });
+workRouter.get('/gigs', (_req,res) => res.json({ items:listGigs() }));
+workRouter.post('/gigs', (req,res) => { try { const input=createGigSchema.parse(req.body); return res.status(201).json(createGig(input)); } catch(error) { if(error instanceof ZodError) return res.status(400).json({error:'Invalid gig',issues:error.issues}); throw error; } });
+workRouter.get('/gigs/:id/matches', (req,res) => { const matches=findMatches(req.params.id); return matches ? res.json({items:matches}) : res.status(404).json({error:'Gig not found'}); });
